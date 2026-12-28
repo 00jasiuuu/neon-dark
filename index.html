@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#100b18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Neon Dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Truth or Dare — Neon Dark</title>
+<style>
+:root{color-scheme:dark;--bg:#100b18;--panel:#1b1127;--pink:#f472b6;--purple:#c084fc;--muted:#c4b5d8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#30133e 0,#100b18 55%);color:#fff;font-family:system-ui,-apple-system,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+main{max-width:560px;margin:auto;padding:22px 0 34px}.brand{text-align:center;margin:10px 0 22px}.brand h1{font-size:clamp(30px,8vw,46px);letter-spacing:2px;margin:0;background:linear-gradient(90deg,#f0abfc,#fb7185);-webkit-background-clip:text;color:transparent}.brand p{margin:5px;color:#d8b4fe;letter-spacing:4px;font-size:11px}
+.panel{background:#1b1127dd;border:1px solid #623477;border-radius:20px;padding:17px;margin:14px 0;box-shadow:0 12px 40px #0005}.section{font-weight:750;margin:0 0 12px}.row{display:flex;gap:8px}.row input{flex:1;min-width:0}input{width:100%;background:#100b18;border:1px solid #654477;border-radius:12px;padding:13px;color:white;font:inherit}button,select{font:inherit;border:0;border-radius:12px;padding:13px 15px;color:white;background:#49235d;font-weight:700}button:active{transform:scale(.98)}button.secondary{background:#30213e;border:1px solid #67457c}button.pink{background:linear-gradient(120deg,#a21caf,#be185d)}button:disabled{opacity:.4}
+.players{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.chip{background:#342044;border:1px solid #71448b;padding:6px 10px;border-radius:999px;font-size:13px}
+.levels,.types{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.types{grid-template-columns:repeat(2,1fr)}.levels button,.types button{background:#2c1b3a;border:1px solid #654477}.selected{background:linear-gradient(120deg,#7e22ce,#be185d)!important;border-color:#f0abfc!important}
+.card{min-height:210px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:linear-gradient(145deg,#2c1640,#45152f);border:1px solid #9d4caa;border-radius:18px;padding:20px;margin-top:12px}.tag{color:#f9a8d4;font-size:12px;letter-spacing:2px;font-weight:800}.player{color:#e9d5ff;font-size:19px;font-weight:800;margin:12px}.prompt{font-size:21px;font-weight:750;line-height:1.35}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.muted{color:var(--muted);font-size:12px;line-height:1.5}.hide{display:none}.footer{text-align:center;color:#a78bb8;font-size:11px;padding:10px}
+</style>
+</head>
+<body>
+<main>
+<header class="brand"><h1>TRUTH OR DARE</h1><p>NEON DARK • PARTY GAME</p></header>
+<section class="panel">
+  <h2 class="section">01 / Gracze</h2>
+  <div class="row"><input id="playerInput" maxlength="24" placeholder="Wpisz imię gracza"><button id="addPlayer">Dodaj</button></div>
+  <div class="players" id="players"></div>
+  <p class="muted">Dodaj minimum jedną osobę. Losowanie wybierze gracza za Ciebie.</p>
+</section>
+<section class="panel">
+  <h2 class="section">02 / Poziom</h2>
+  <div class="levels" id="levels">
+    <button data-level="Normal">Normal</button><button data-level="Hard">Hard</button><button class="selected" data-level="Extreme">Extreme</button>
+  </div>
+</section>
+<section class="panel">
+  <h2 class="section">03 / Kategoria</h2>
+  <div class="types" id="types">
+    <button class="selected" data-type="Prawda">💬 PRAWDA</button><button data-type="Wyzwanie">🔥 WYZWANIE</button>
+    <button data-type="Spicy prawda">🌶️ SPICY PRAWDA</button><button data-type="Spicy wyzwanie">💗 SPICY DARE</button>
+  </div>
+</section>
+<section class="panel">
+  <h2 class="section">04 / Twoja karta</h2>
+  <div class="card" aria-live="polite">
+    <div class="tag" id="round">GOTOWI?</div><div class="player" id="chosenPlayer">NEON DARK</div>
+    <div class="prompt" id="prompt">Wybierz kategorię i wylosuj pierwszą kartę.</div>
+  </div>
+  <div class="actions"><button class="pink" id="draw">🎲 LOSUJ</button><button class="secondary" id="skip">POMIŃ / DALEJ</button></div>
+</section>
+<p class="footer">Każdy może odmówić lub pominąć kartę. Szanuj granice innych osób. Gra działa offline po pierwszym uruchomieniu.</p>
+</main>
+<script>
+const data={
+"Normal":{"Prawda":["Jaki był Twój najśmieszniejszy przypał?","Jaką masz nietypową umiejętność?","Jaki film możesz oglądać bez końca?","Kiedy ostatnio skłamałeś w drobnej sprawie?"],"Wyzwanie":["Zaśpiewaj refren dowolnej piosenki.","Przez jedną rundę mów szeptem.","Zrób najlepszą imitację wybranej osoby.","Opowiedz dowcip bez śmiechu."],"Spicy prawda":["Czy masz teraz crusha?","Jaki komplement najbardziej działa na Ciebie?","Czy zdarzyło Ci się flirtować dla zabawy?","Jaka jest Twoja najbardziej niezręczna sytuacja na randce?"],"Spicy wyzwanie":["Powiedz komuś szczery, miły komplement.","Wymyśl kreatywną linię podrywu.","Odegraj scenę pierwszej randki.","Opisz swoją wymarzoną randkę w 20 sekund."]},
+"Hard":{"Prawda":["Jaką prawdę o sobie trudno Ci przyznać?","Czy zdarzyło Ci się kogoś obgadać?","Jaka decyzja z przeszłości była dla Ciebie trudna?","Kto z grupy najbardziej Cię zaskoczył?"],"Wyzwanie":["Przez minutę mów z wymyślonym akcentem.","Zrób pokaz mody z rzeczy, które masz pod ręką.","Wymyśl reklamę dowolnego przedmiotu.","Zrób minę, której nie potrafisz powtórzyć."],"Spicy prawda":["Kto z obecnych ma najlepszy vibe?","Czy kiedykolwiek miałeś crusha na znajomego?","Co jest Twoim największym red flagiem w relacji?","Czy byłeś kiedyś zazdrosny, choć nie było powodu?"],"Spicy wyzwanie":["Utrzymuj kontakt wzrokowy przez 15 sekund — jeśli obie osoby chcą.","Powiedz wybranej osobie flirtujący, ale miły komplement.","Zagraj scenę romantycznego spotkania jak w filmie.","Wymyśl zabawny pseudonim dla osoby, którą wybierzesz."]},
+"Extreme":{"Prawda":["Jakie było Twoje najgorsze pierwsze wrażenie o kimś?","Jaką prawdę o sobie najtrudniej Ci powiedzieć?","Kiedy ostatnio udawałeś kogoś, kim nie jesteś?","Jaką decyzję najchętniej byś zmienił?"],"Wyzwanie":["Wygłoś dramatyczną przemowę o zwykłej łyżce.","Zrób improwizowany występ komediowy przez minutę.","Mów przez minutę na zadany przez grupę temat.","Odegraj scenę kłótni z własną kanapką."],"Spicy prawda":["Czy pocałowałbyś osobę, która jest teraz w tym pokoju? Możesz nie wskazywać nikogo.","Kto z grupy byłby Twoim typem na randkę?","Jaka cecha najbardziej Cię przyciąga w drugiej osobie?","Czy zdarzyło Ci się ukrywać, że ktoś Ci się podoba?"],"Spicy wyzwanie":["Powiedz osobie z grupy najbardziej flirtujący komplement, jeśli ma na to ochotę.","Odegraj 20-sekundową scenę pierwszego spotkania z crashem.","Zrób romantyczną przemowę do… krzesła.","Wymyśl najbardziej przesadzoną, filmową linię podrywu."]}}
+let players=["Gracz 1","Gracz 2"],level="Extreme",type="Prawda",round=0,last=null;
+const $=id=>document.getElementById(id);
+function renderPlayers(){$("players").innerHTML="";players.forEach((p,i)=>{const s=document.createElement("span");s.className="chip";s.textContent=p+" ";const b=document.createElement("button");b.textContent="×";b.className="secondary";b.style.padding="2px 7px";b.setAttribute("aria-label","Usuń "+p);b.onclick=()=>{if(players.length>1){players.splice(i,1);renderPlayers()}};s.appendChild(b);$("players").appendChild(s)})}
+function draw(){if(!players.length)return;const pool=data[level][type];let q=pool[Math.floor(Math.random()*pool.length)];if(pool.length>1&&q===last)q=pool[(pool.indexOf(q)+1)%pool.length];last=q;round++;$("round").textContent="RUNDA "+round+" • "+type.toUpperCase();$("chosenPlayer").textContent=players[Math.floor(Math.random()*players.length)];$("prompt").textContent=q}
+$("addPlayer").onclick=()=>{const v=$("playerInput").value.trim();if(v&&players.length<20&&!players.some(p=>p.toLowerCase()===v.toLowerCase())){players.push(v);$("playerInput").value="";renderPlayers()}};
+$("playerInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("addPlayer").click()});
+document.querySelectorAll("[data-level]").forEach(b=>b.onclick=()=>{level=b.dataset.level;document.querySelectorAll("[data-level]").forEach(x=>x.classList.toggle("selected",x===b));last=null});
+document.querySelectorAll("[data-type]").forEach(b=>b.onclick=()=>{type=b.dataset.type;document.querySelectorAll("[data-type]").forEach(x=>x.classList.toggle("selected",x===b));last=null});
+$("draw").onclick=draw;$("skip").onclick=draw;renderPlayers();
+if("serviceWorker" in navigator && location.protocol!=="file:"){navigator.serviceWorker.register("./sw.js").catch(()=>{})}
+</script>
+</body></html>
